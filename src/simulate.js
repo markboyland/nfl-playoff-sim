@@ -48,7 +48,8 @@ export function playBracket(seeds, elo, rng) {
 // "week" is the point in the season the odds are taken from: actual results
 // before that week count, everything from that week on is simulated unless
 // picked. Picks override actual results anywhere in the season.
-export function runSimulation(season, { week, picks = {}, sims = 10000, seed = 12345 }) {
+export function runSimulation(season, { week, picks: userPicks = {}, sims = 10000, seed = 12345, displayWeek = week }) {
+  let picks = userPicks;
   const rng = mulberry32(seed);
   const games = season.games;
 
@@ -62,6 +63,24 @@ export function runSimulation(season, { week, picks = {}, sims = 10000, seed = 1
     if (isActual(g)) known.push({ home: g.home, away: g.away, res: g.hs > g.as ? 1 : g.hs < g.as ? 0 : 0.5, hs: g.hs, as: g.as });
     else open.push(g);
   }
+  // Stepping ahead: every open game before displayWeek gets a fixed result,
+  // the user's pick or else the Elo favourite. Ratings move after each one.
+  const eloNow = Float64Array.from(eloStart);
+  const lockedGames = [];
+  if (open.some(g => g.week < displayWeek)) {
+    picks = { ...userPicks };
+    for (const g of open) {
+      if (g.week >= displayWeek) continue;
+      const p = homeWinProb(eloNow[g.home], eloNow[g.away], g.neutral);
+      const r = g.id in picks ? picks[g.id] : (p >= 0.5 ? 1 : 0);
+      picks[g.id] = r;
+      const shift = ELO.K * (r - p);
+      eloNow[g.home] += shift; eloNow[g.away] -= shift;
+      lockedGames.push({ home: g.home, away: g.away, res: r });
+    }
+  }
+  const autoPicks = Object.keys(picks).filter(id => !(id in userPicks));
+
   const simIdx = [];     // indices into open[] that are truly random
   open.forEach((g, k) => { if (!(g.id in picks)) simIdx.push(k); });
 
@@ -127,16 +146,17 @@ export function runSimulation(season, { week, picks = {}, sims = 10000, seed = 1
   }
 
   // Seeding if the season ended with only the known results.
-  const current = new Standings(known, mulberry32(seed)).seed();
+  const current = new Standings([...known, ...lockedGames], mulberry32(seed)).seed();
   const currentSeed = new Array(N).fill(null);
   for (const c of CONFERENCES) current[c].forEach((t, k) => { currentSeed[t] = k + 1; });
-  const knownStandings = new Standings(known);
+  const knownStandings = new Standings([...known, ...lockedGames]);
 
   return {
     sims,
     week,
-    elo: Array.from(eloStart),
-    winProb: Object.fromEntries(games.map(g => [g.id, homeWinProb(eloStart[g.home], eloStart[g.away], g.neutral)])),
+    elo: Array.from(eloNow),
+    winProb: Object.fromEntries(games.map(g => [g.id, homeWinProb(eloNow[g.home], eloNow[g.away], g.neutral)])),
+    autoPicks,
     teams: TEAMS.map(t => ({
       playoff: playoffs[t.i] / sims,
       division: divWins[t.i] / sims,

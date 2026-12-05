@@ -8,7 +8,8 @@ how every remaining game moves the odds.
 
 ## What it does
 
-- **One grid per conference.** Teams run down the side, ranked by record, with
+- **All 32 teams in one grid,** color coded orange for AFC and blue for NFC,
+  ranked by record, with
   the seed they would get if the season ended now, a projected record, and
   odds to make the playoffs, win the division, get the bye and win the Super
   Bowl (the full 14-team bracket is simulated with Elo).
@@ -19,6 +20,11 @@ how every remaining game moves the odds.
   loss. Picks are saved in your browser.
 - **Week by week.** Step back with ◀ to rewind the odds to the start of any
   past week, then step forward to watch each week's real results move them.
+  Stepping past the current week plays those weeks out with your picks, and
+  the Elo favourite wins every game you didn't pick.
+- **Elo updates as the season moves.** Real games use the margin of victory;
+  picked, stepped-through and simulated games (playoffs included) move both
+  teams' ratings by K × (result − expected).
 
 ## How it works
 

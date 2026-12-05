@@ -7,8 +7,7 @@ const LATEST = 19;
 const state = {
   season: null,
   currentWeek: 1,   // first week with an unplayed game
-  week: 1,          // odds are taken entering this week (≤ currentWeek)
-  conf: localStorage.getItem('pol-conf') || 'AFC',
+  week: 1,          // odds are taken entering this week
   picks: JSON.parse(localStorage.getItem(PICKS_KEY) || '{}'),
   result: null,
   prev: null,
@@ -37,7 +36,7 @@ function simulate() {
   const id = ++runId;
   $('#status').textContent = 'Simulating…';
   $('#status').classList.add('busy');
-  worker.postMessage({ id, opts: { week: cutoff(), picks: state.picks, sims: 10000, seed: 2026 } });
+  worker.postMessage({ id, opts: { week: cutoff(), displayWeek: state.week, picks: state.picks, sims: 10000, seed: 2026 } });
 }
 
 // ------------------------------------------------------------- helpers
@@ -88,14 +87,15 @@ function render() {
 }
 
 function renderBar() {
-  document.querySelectorAll('#confTabs button').forEach(b => b.classList.toggle('on', b.dataset.conf === state.conf));
-  const rewound = state.week < state.currentWeek;
-  $('#weekLabel').innerHTML = rewound ? `Odds entering <b>week ${state.week}</b>` : `Odds <b>now</b> · week ${state.currentWeek}`;
-  $('#prev').disabled = state.week <= 1;
-  $('#next').disabled = state.week >= state.currentWeek;
-  $('#note').innerHTML = rewound
-    ? `Rewound: results from week ${state.week} on are simulated. Step forward with ▶ to see each week's real results move the odds.`
-    : 'Step back with ◀ to replay the season week by week.';
+  const w = state.week, now = state.currentWeek;
+  $('#weekLabel').innerHTML = w === now ? `Odds <b>now</b> · week ${now}` : `Odds entering <b>week ${w}</b>`;
+  $('#prev').disabled = w <= 1;
+  $('#next').disabled = w >= 18;
+  $('#note').innerHTML = w < now
+    ? `Rewound: real results from week ${w} on are simulated again. Step forward with ▶ to watch them move the odds.`
+    : w > now
+      ? `Stepped ahead: weeks ${now}–${w - 1} are played out using your picks, and the Elo favourite wins every game you didn't pick. Elo ratings update after each game. Step back to change those weeks.`
+      : 'Step back with ◀ to replay the season, or forward with ▶ to play out future weeks.';
 }
 
 function renderGrid() {
@@ -110,10 +110,12 @@ function renderGrid() {
     byTeamWeek.set(`${g.away}-${g.week}`, g);
   }
   const leaders = new Set(res.divLeaders);
-  // Rank by record; equal records keep the NFL tiebreak order.
+  // All 32 teams ranked by record; equal records go by playoff odds, then
+  // the NFL tiebreak order within each conference.
   const wp = t => { const r = res.teams[t].record; const g = r.w + r.l + r.t; return g ? (r.w + r.t / 2) / g : 0; };
-  const seedOf = new Map(res.order[state.conf].slice(0, 7).map((t, i) => [t, i + 1]));
-  const order = res.order[state.conf].slice().sort((a, b) => wp(b) - wp(a));
+  const seedOf = new Map(), confRank = new Map();
+  for (const c of ['AFC', 'NFC']) res.order[c].forEach((t, i) => { confRank.set(t, i); if (i < 7) seedOf.set(t, i + 1); });
+  const order = TEAMS.map(t => t.i).sort((a, b) => wp(b) - wp(a) || res.teams[b].playoff - res.teams[a].playoff || confRank.get(a) - confRank.get(b));
 
   let html = `<thead><tr>
     <th class="rk" title="Playoff seed if the season ended now">Seed</th><th class="tm">Team</th><th class="num">W-L</th><th class="num">Elo</th>
@@ -130,9 +132,9 @@ function renderGrid() {
     const d = p ? r.playoff - p.playoff : 0;
     const delta = Math.abs(d) >= 0.005 ? `<span class="d ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'}${Math.round(Math.abs(d) * 100)}</span>` : '';
     const tier = r.playoff >= 0.995 ? 'in' : r.playoff < 0.005 ? 'out' : '';
-    html += `<tr class="${tier}">
-      <td class="rk">${seedOf.get(t) ?? ''}</td>
-      <td class="tm"><b>${TEAMS[t].abbr}</b> ${TEAMS[t].name}${leaders.has(t) ? '<span class="lead" title="Leads division">●</span>' : ''}</td>
+    html += `<tr class="${tier} ${TEAMS[t].conf}">
+      <td class="rk">${seedOf.has(t) ? `<span class="seed ${TEAMS[t].conf}">${TEAMS[t].conf[0]}${seedOf.get(t)}</span>` : ''}</td>
+      <td class="tm ${TEAMS[t].conf}"><span class="conf">${TEAMS[t].conf}</span><b>${TEAMS[t].abbr}</b> ${TEAMS[t].name}${leaders.has(t) ? '<span class="lead" title="Leads division">●</span>' : ''}</td>
       <td class="num">${rec(r.record)}</td>
       <td class="num muted">${Math.round(res.elo[t])}</td>`;
     for (const w of weeks) {
@@ -210,7 +212,7 @@ function closePop() { $('#pop').hidden = true; }
 // ------------------------------------------------------------- startup
 
 function setWeek(w) {
-  w = Math.max(1, Math.min(state.currentWeek, w));
+  w = Math.max(1, Math.min(18, w));
   if (w === state.week) return;
   state.week = w;
   closePop();
@@ -230,9 +232,6 @@ async function init() {
   for (const id of Object.keys(state.picks)) if (!ids.has(id)) delete state.picks[id];
   savePicks();
 
-  document.querySelectorAll('#confTabs button').forEach(b => b.onclick = () => {
-    state.conf = b.dataset.conf; localStorage.setItem('pol-conf', state.conf); closePop(); render();
-  });
   $('#prev').onclick = () => setWeek(state.week - 1);
   $('#next').onclick = () => setWeek(state.week + 1);
   $('#reset').onclick = () => { state.picks = {}; savePicks(); closePop(); render(); simulate(); };
