@@ -1,5 +1,5 @@
-import { runSimulation } from './simulate.js?v=6';
-import { analyzeTeam } from './analysis.js?v=6';
+import { runSimulation } from './simulate.js?v=7';
+import { analyzeTeam } from './analysis.js?v=7';
 
 let season = null;
 let last = null; // { raw, result, picks } from the latest run

@@ -3,8 +3,8 @@ import { TEAMS } from './teams.js';
 const $ = sel => document.querySelector(sel);
 const PICKS_KEY = 'pol-picks-2026';
 const LATEST = 19;   // odds always use every real result (plus picks)
-const SPAN = 6;      // week columns shown at a time
-const V = 6;         // asset version, bump on release
+const SPAN = 7;      // week columns shown at a time
+const V = 7;         // asset version, bump on release
 
 const state = {
   season: null,
@@ -89,6 +89,7 @@ function teamResult(g, t) {
 const isFlipped = g => isPlayed(g) && g.id in state.picks && state.picks[g.id] !== actualRes(g);
 
 function heat(p) {
+  if (p === 0) return '<td class="heat zero" title="Not in any of the 10,000 simulated seasons">0%</td>';
   const a = Math.sqrt(p) * 0.9;
   const ink = a > 0.5 ? '#fff' : p < 0.005 ? '#b9bec4' : 'inherit';
   return `<td class="heat" style="background:rgba(15,118,110,${a.toFixed(3)});color:${ink}">${pct(p)}</td>`;
@@ -164,17 +165,23 @@ function renderGrid() {
       const opp = g.home === t ? g.away : g.home;
       const tr = teamResult(g, t);
       const cls = tr === 1 ? 'win' : tr === 0 ? 'loss' : tr === 0.5 ? 'tie' : '';
-      const mark = tr === undefined ? '' : `<span class="res">${tr === 1 ? 'W' : tr === 0 ? 'L' : 'T'}</span>`;
-      const sub = isFlipped(g) ? 'what-if'
-        : isPlayed(g) ? `${g.home === t ? g.hs : g.as}–${g.home === t ? g.as : g.hs}`
-        : Math.round(res.elo[opp]);
-      html += `<td class="wk game ${cls} ${isPlayed(g) ? 'played' : ''} ${isFlipped(g) ? 'flipped' : ''}" data-g="${esc(g.id)}" data-t="${t}">
-        ${mark}<span class="opp">${g.home === t ? '' : '@'}${ab(opp)}</span><span class="elo">${sub}</span></td>`;
+      const letter = tr === 1 ? 'W' : tr === 0 ? 'L' : 'T';
+      const oppTxt = `${g.home === t ? '' : '@'}${ab(opp)}`;
+      let inner;
+      if (isPlayed(g) && !isFlipped(g)) {
+        inner = `<span class="score">${letter} ${g.home === t ? g.hs : g.as}–${g.home === t ? g.as : g.hs}</span><span class="elo">${oppTxt}</span>`;
+      } else if (isFlipped(g)) {
+        inner = `<span class="score">${letter}</span><span class="elo">${oppTxt} · what-if</span>`;
+      } else {
+        const mark = tr === undefined ? '' : `<span class="res">${letter}</span>`;
+        inner = `${mark}<span class="opp">${oppTxt}</span><span class="elo">${Math.round(res.elo[opp])}</span>`;
+      }
+      html += `<td class="wk game ${cls} ${isPlayed(g) ? 'played' : ''} ${isFlipped(g) ? 'flipped' : ''}" data-g="${esc(g.id)}" data-t="${t}">${inner}</td>`;
     }
     const ties = r.record.t;
     const pw = Math.round(r.expWins - ties / 2);
     html += `<td class="proj">${pw}-${17 - pw - ties}${ties ? `-${ties}` : ''}</td>
-      <td class="odds"><span class="meter"><i style="width:${(r.playoff * 100).toFixed(1)}%"></i></span><span class="pct">${pct(r.playoff)}</span><span class="dwrap">${delta}</span></td>
+      <td class="odds ${r.playoff === 0 ? 'zero' : ''}"><span class="meter"><i style="width:${(r.playoff * 100).toFixed(1)}%"></i></span><span class="pct">${pct(r.playoff)}</span><span class="dwrap">${delta}</span></td>
       ${heat(r.division)}${heat(r.topSeed)}${heat(r.superBowl)}</tr>`;
   }
   html += '</tbody>';

@@ -62,7 +62,7 @@ main { padding: 0 32px; overflow-x: auto; }
 .d.up { color: var(--win-ink); }
 .d.down { color: var(--loss-ink); }
 
-.grid th.wk { text-align: center; min-width: 58px; }
+.grid th.wk { text-align: center; min-width: 66px; }
 .grid td.wk { text-align: center; padding: 0 2px; border-left: 1px solid var(--rule); }
 td.game { cursor: pointer; position: relative; line-height: 1.1; }
 td.game:hover { background: #f0f0eb; }
@@ -148,3 +148,12 @@ body.teampage .confkey { display: none; }
 .atable td.heat { min-width: 80px; }
 .swingbar { display: inline-block; height: 8px; background: #d4a017; border-radius: 4px; margin-right: 8px; vertical-align: middle; }
 .method { color: var(--muted); font-size: 12px; margin-top: 24px; max-width: 760px; }
+
+td.game .score { display: block; font-weight: 800; font-size: 12px; }
+td.game.win .score { color: var(--win-ink); }
+td.game.loss .score { color: var(--loss-ink); }
+td.game.played .elo { color: var(--text); opacity: .7; font-weight: 600; }
+td.game.played:not(.flipped) { opacity: 1; }
+.grid td.heat.zero, .atable td.heat.zero { background: #dcdcd7 !important; color: #8f949a !important; font-weight: 600; }
+.grid td.odds.zero { background: #dcdcd7; color: #8f949a; }
+.grid td.odds.zero .meter { background: #cfcfca; }
