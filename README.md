@@ -18,12 +18,15 @@ how every remaining game moves the odds.
 - **Pick any game.** Click an opponent to choose Win, Loss or Simulate. The
   popup shows the Elo win chance and the team's playoff odds with a win or a
   loss. Picks are saved in your browser.
-- **Week by week.** Step back with ◀ to rewind the odds to the start of any
-  past week, then step forward to watch each week's real results move them.
-  Stepping past the current week plays those weeks out with your picks, and
-  the Elo favourite wins every game you didn't pick.
+- **Browse past weeks.** ◀ ▶ slide the week columns back to show past
+  results and scores. Browsing never changes the odds. Click a past result
+  to flip it and see what the odds would have been.
+- **Team pages.** Click a team for its row and a pivotal-game analysis: its
+  biggest games, series against the same opponent, what final record gets it
+  in, and the other teams' games to root for. Each figure is a conditional
+  share of the simulated seasons (`src/analysis.js`).
 - **Elo updates as the season moves.** Real games use the margin of victory;
-  picked, stepped-through and simulated games (playoffs included) move both
+  picked and simulated games (playoffs included) move both
   teams' ratings by K × (result − expected).
 
 ## How it works

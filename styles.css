@@ -120,3 +120,31 @@ footer { padding: 10px 32px 32px; color: var(--muted); font-size: 12px; max-widt
 .tm .conf { display: inline-block; width: 30px; font-size: 10px; font-weight: 800; letter-spacing: .03em; }
 .tm.AFC .conf { color: var(--afc); }
 .tm.NFC .conf { color: var(--nfc); }
+
+.grid td.tm a { color: inherit; text-decoration: none; }
+.grid td.tm a:hover b { text-decoration: underline; }
+.grid th.wk.past { color: #b0b5bb; }
+td.game.played .elo { color: inherit; opacity: .8; font-size: 10px; }
+td.game.played:not(.flipped) { opacity: .8; }
+td.game.flipped { outline: 2px dashed #d97706; outline-offset: -3px; }
+td.game.flipped .elo { color: #b45309; font-weight: 700; }
+#home { font-weight: 600; text-decoration: none; }
+#teamHead { margin: 0; font-size: 20px; }
+body.teampage .confkey { display: none; }
+.btns.two { grid-template-columns: 1fr 1.6fr; }
+
+.analysis { max-width: 980px; margin: 26px 0 10px; }
+.analysis h3 { font-size: 15px; margin: 26px 0 8px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.analysis .lede { font-size: 18px; margin: 0; }
+.keys { padding-left: 20px; margin: 0; }
+.keys li { margin: 6px 0; line-height: 1.5; }
+.atable { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.atable th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 6px 12px; border-bottom: 1px solid var(--text); text-align: right; }
+.atable td { padding: 7px 12px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+.atable .tl { text-align: left; }
+.atable td.up { color: var(--win-ink); font-weight: 700; }
+.atable td.down { color: var(--loss-ink); font-weight: 700; }
+.atable tr.hot td { background: #fff7e0; }
+.atable td.heat { min-width: 80px; }
+.swingbar { display: inline-block; height: 8px; background: #d4a017; border-radius: 4px; margin-right: 8px; vertical-align: middle; }
+.method { color: var(--muted); font-size: 12px; margin-top: 24px; max-width: 760px; }

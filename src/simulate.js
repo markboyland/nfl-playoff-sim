@@ -48,7 +48,7 @@ export function playBracket(seeds, elo, rng) {
 // "week" is the point in the season the odds are taken from: actual results
 // before that week count, everything from that week on is simulated unless
 // picked. Picks override actual results anywhere in the season.
-export function runSimulation(season, { week, picks: userPicks = {}, sims = 10000, seed = 12345, displayWeek = week }) {
+export function runSimulation(season, { week, picks: userPicks = {}, sims = 10000, seed = 12345, displayWeek = 0 }) {
   let picks = userPicks;
   const rng = mulberry32(seed);
   const games = season.games;
@@ -157,6 +157,8 @@ export function runSimulation(season, { week, picks: userPicks = {}, sims = 1000
     elo: Array.from(eloNow),
     winProb: Object.fromEntries(games.map(g => [g.id, homeWinProb(eloNow[g.home], eloNow[g.away], g.neutral)])),
     autoPicks,
+    // Raw per-simulation data for the team analysis (kept in the worker).
+    _raw: { masks, outcomes, simIds: simIdx.map(k => open[k].id) },
     teams: TEAMS.map(t => ({
       playoff: playoffs[t.i] / sims,
       division: divWins[t.i] / sims,
