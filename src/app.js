@@ -15,7 +15,7 @@ const state = {
 
 // ------------------------------------------------------------- simulation
 
-const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js?v=5', import.meta.url), { type: 'module' });
 let runId = 0;
 worker.onmessage = e => {
   const { id, result, error } = e.data;

@@ -1,4 +1,4 @@
-import { runSimulation } from './simulate.js';
+import { runSimulation } from './simulate.js?v=5';
 
 let season = null;
 self.onmessage = async (e) => {
