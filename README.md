@@ -8,14 +8,15 @@ how every remaining game moves the odds.
 
 ## What it does
 
-- **Week by week.** Step through weeks 1 to 18. Past weeks rewind the odds to
-  the start of that week; the ± column then shows what each week's results did.
-- **Pick any game.** Force a winner or leave it on *Sim*. Played games can be
-  flipped for what-ifs. Picks are saved in your browser.
-- **Game impact.** Each game lists the teams whose playoff odds it swings most;
-  click it for the full "if A wins / if B wins" table.
-- **Odds shown:** make playoffs, win division, #1 seed, plus the seed each team
-  would have if the season ended now.
+- **One grid per conference.** Teams run down the side, ranked by record, with
+  their playoff odds and the seed they would get if the season ended now.
+- **A column per remaining week.** Each cell shows that week's opponent
+  (`@` for away games) and the opponent's Elo rating.
+- **Pick any game.** Click an opponent to choose Win, Loss or Simulate. The
+  popup shows the Elo win chance and the team's playoff odds with a win or a
+  loss. Picks are saved in your browser.
+- **Week by week.** Step back with ◀ to rewind the odds to the start of any
+  past week, then step forward to watch each week's real results move them.
 
 ## How it works
 

@@ -9,42 +9,38 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand">
+    <div>
       <h1>Playoff Odds Lab <span class="yr">2026</span></h1>
       <p class="sub" id="sub">Loading season…</p>
     </div>
     <div class="controls">
-      <label>Simulations
-        <select id="sims">
-          <option value="2000">2,000</option>
-          <option value="10000" selected>10,000</option>
-          <option value="25000">25,000</option>
-        </select>
-      </label>
-      <button id="reset" class="ghost">Clear my picks</button>
       <span id="status" class="status"></span>
+      <button id="reset" class="ghost">Clear picks</button>
     </div>
   </header>
 
-  <nav class="weeks">
-    <button id="prev" class="arrow" title="Previous week">◀</button>
-    <div id="weekTabs" class="tabs"></div>
-    <button id="next" class="arrow" title="Next week">▶</button>
-  </nav>
-  <p class="weeknote" id="weeknote"></p>
+  <div class="bar">
+    <div class="seg" id="confTabs">
+      <button data-conf="AFC" class="on">AFC</button>
+      <button data-conf="NFC">NFC</button>
+    </div>
+    <div class="stepper">
+      <button id="prev" title="Previous week (←)">◀</button>
+      <span id="weekLabel"></span>
+      <button id="next" title="Next week (→)">▶</button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
 
-  <main class="grid">
-    <section class="games">
-      <h2 id="gamesTitle">Games</h2>
-      <p class="hint">Pick a winner, or leave a game on <b>Sim</b>. Click a matchup to see whose odds it moves.</p>
-      <div id="gameList"></div>
-    </section>
-    <section class="conf" id="AFC"></section>
-    <section class="conf" id="NFC"></section>
+  <main>
+    <table class="grid" id="grid"></table>
+    <p class="legend">Click any opponent to pick a win or loss. Unpicked games are simulated. <span class="key win">W</span> win <span class="key loss">L</span> loss &nbsp;·&nbsp; Numbers under each opponent are their Elo rating.</p>
   </main>
 
+  <div id="pop" class="pop" hidden></div>
+
   <footer>
-    <p>Odds come from simulating the rest of the season with Elo ratings in the FiveThirtyEight style (K = 20, 48-point home field, a third regressed to 1505 each offseason, ratings updated within each simulated season). Seeding follows the NFL's tiebreaking procedures; the points-based tiebreakers count real games only. Schedule and scores from <a href="https://github.com/nflverse/nfldata">nflverse</a>, refreshed daily. <a href="https://github.com/markboyland/nfl-playoff-sim">Source on GitHub</a>.</p>
+    Odds from 10,000 simulated seasons using Elo ratings (K = 20, 48-point home field, a third regressed to 1505 each offseason). Seeding uses the NFL's tiebreaking procedures. Scores from <a href="https://github.com/nflverse/nfldata">nflverse</a>, refreshed daily. <a href="https://github.com/markboyland/nfl-playoff-sim">Source</a>.
   </footer>
   <script type="module" src="src/app.js"></script>
 </body>

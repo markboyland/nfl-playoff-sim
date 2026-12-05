@@ -118,5 +118,8 @@ export function runSimulation(season, { week, picks = {}, sims = 10000, seed = 1
       currentSeed: currentSeed[t.i],
     })),
     impact,
+    // Conference order if the season ended now (record, then tiebreakers).
+    order: { AFC: current.conference.AFC, NFC: current.conference.NFC },
+    divLeaders: Object.values(current.divisions).map(d => d[0]),
   };
 }
