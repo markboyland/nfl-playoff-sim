@@ -9,7 +9,9 @@ how every remaining game moves the odds.
 ## What it does
 
 - **One grid per conference.** Teams run down the side, ranked by record, with
-  their playoff odds and the seed they would get if the season ended now.
+  the seed they would get if the season ended now, a projected record, and
+  odds to make the playoffs, win the division, get the bye and win the Super
+  Bowl (the full 14-team bracket is simulated with Elo).
 - **A column per remaining week.** Each cell shows that week's opponent
   (`@` for away games) and the opponent's Elo rating.
 - **Pick any game.** Click an opponent to choose Win, Loss or Simulate. The

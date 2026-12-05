@@ -51,6 +51,13 @@ const pct = p => {
 const rec = r => `${r.w}-${r.l}${r.t ? `-${r.t}` : ''}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// Numeric odds cell shaded by probability (square root so small odds still show).
+function heat(p) {
+  const a = Math.sqrt(p) * 0.9;
+  const ink = a > 0.5 ? '#fff' : p < 0.005 ? '#b9bec4' : 'inherit';
+  return `<td class="heat" style="background:rgba(15,118,110,${a.toFixed(3)});color:${ink}">${pct(p)}</td>`;
+}
+
 function savePicks() { localStorage.setItem(PICKS_KEY, JSON.stringify(state.picks)); }
 
 function setPick(id, val) {
@@ -110,8 +117,12 @@ function renderGrid() {
 
   let html = `<thead><tr>
     <th class="rk" title="Playoff seed if the season ended now">Seed</th><th class="tm">Team</th><th class="num">W-L</th><th class="num">Elo</th>
-    <th class="odds">Playoffs</th>
     ${weeks.map(w => `<th class="wk">Wk ${w}</th>`).join('')}
+    <th class="proj" title="Average final record across the simulations">Proj.</th>
+    <th class="odds">Playoffs</th>
+    <th class="heat" title="Chance of winning the division">Win div</th>
+    <th class="heat" title="Chance of the #1 seed and the first-round bye">Bye</th>
+    <th class="heat" title="Chance of winning the Super Bowl">Win SB</th>
   </tr></thead><tbody>`;
   order.forEach(t => {
     const r = res.teams[t];
@@ -123,8 +134,7 @@ function renderGrid() {
       <td class="rk">${seedOf.get(t) ?? ''}</td>
       <td class="tm"><b>${TEAMS[t].abbr}</b> ${TEAMS[t].name}${leaders.has(t) ? '<span class="lead" title="Leads division">●</span>' : ''}</td>
       <td class="num">${rec(r.record)}</td>
-      <td class="num muted">${Math.round(res.elo[t])}</td>
-      <td class="odds"><span class="meter"><i style="width:${(r.playoff * 100).toFixed(1)}%"></i></span><span class="pct">${pct(r.playoff)}</span><span class="dwrap">${delta}</span></td>`;
+      <td class="num muted">${Math.round(res.elo[t])}</td>`;
     for (const w of weeks) {
       const g = byTeamWeek.get(`${t}-${w}`);
       if (!g) { html += '<td class="wk bye">bye</td>'; continue; }
@@ -137,6 +147,11 @@ function renderGrid() {
         ${mark}<span class="opp">${g.home === t ? '' : '@'}${TEAMS[opp].abbr}</span><span class="elo">${Math.round(res.elo[opp])}</span>
       </td>`;
     }
+    const ties = r.record.t;
+    const pw = Math.round(r.expWins - ties / 2);
+    html += `<td class="proj">${pw}-${17 - pw - ties}${ties ? `-${ties}` : ''}</td>
+      <td class="odds"><span class="meter"><i style="width:${(r.playoff * 100).toFixed(1)}%"></i></span><span class="pct">${pct(r.playoff)}</span><span class="dwrap">${delta}</span></td>
+      ${heat(r.division)}${heat(r.topSeed)}${heat(r.superBowl)}`;
     html += '</tr>';
   });
   html += '</tbody>';

@@ -53,7 +53,7 @@ main { padding: 0 32px; overflow-x: auto; }
 .grid tr.cut td { border-bottom: 2px solid var(--text); }
 .grid tr.out td:not(.wk) { color: var(--muted); }
 
-.odds { width: 190px; padding-left: 16px !important; }
+.odds { width: 190px; padding-left: 12px !important; padding-right: 10px !important; }
 .meter { display: inline-block; width: 90px; height: 8px; background: #ececE7; border-radius: 4px; overflow: hidden; vertical-align: middle; }
 .meter i { display: block; height: 100%; background: var(--accent); }
 .pct { display: inline-block; width: 44px; text-align: right; font-weight: 700; }
@@ -102,3 +102,8 @@ td.bye { color: #c4c7cb; font-size: 11px; text-transform: uppercase; }
 .imp span { color: var(--muted); }
 
 footer { padding: 10px 32px 32px; color: var(--muted); font-size: 12px; max-width: 900px; }
+
+.grid th.proj, .grid td.proj { text-align: center; padding: 0 12px; border-left: 1px solid var(--text); font-weight: 600; }
+.grid th.heat { text-align: center; min-width: 64px; }
+.grid td.heat { text-align: center; font-weight: 700; min-width: 64px; border-left: 2px solid var(--bg); border-bottom: 2px solid var(--bg); }
+.grid tr.out td.heat { color: #b9bec4; }

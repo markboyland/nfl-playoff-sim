@@ -16,6 +16,32 @@ export function mulberry32(seed) {
   };
 }
 
+// One playoff game with Elo (home field for the host unless neutral).
+// Ratings keep updating through the playoffs, like the regular season.
+function playGame(host, visitor, elo, rng, neutral = false) {
+  const p = homeWinProb(elo[host], elo[visitor], neutral);
+  const r = rng() < p ? 1 : 0;
+  const shift = ELO.K * (r - p);
+  elo[host] += shift; elo[visitor] -= shift;
+  return r ? host : visitor;
+}
+
+// Plays the 14-team bracket and returns the Super Bowl winner.
+// Wild card: 2v7, 3v6, 4v5 (1 has the bye). Divisional: 1 hosts the lowest
+// remaining seed. Higher seed hosts every game until the neutral-site
+// Super Bowl.
+export function playBracket(seeds, elo, rng) {
+  const champs = CONFERENCES.map(c => {
+    const s = seeds[c];
+    const rankOf = t => s.indexOf(t);
+    const byRank = (a, b) => rankOf(a) - rankOf(b);
+    let alive = [s[0], playGame(s[1], s[6], elo, rng), playGame(s[2], s[5], elo, rng), playGame(s[3], s[4], elo, rng)].sort(byRank);
+    alive = [playGame(alive[0], alive[3], elo, rng), playGame(alive[1], alive[2], elo, rng)].sort(byRank);
+    return playGame(alive[0], alive[1], elo, rng);
+  });
+  return playGame(champs[0], champs[1], elo, rng, true);
+}
+
 // season: { games: [{id, week, home, away, neutral, hs, as}], preseason: [elo by team index] }
 // opts: { week, picks: {gameId: 1|0|0.5 (home result)}, sims, seed }
 //
@@ -42,6 +68,7 @@ export function runSimulation(season, { week, picks = {}, sims = 10000, seed = 1
   const playoffs = new Float64Array(N), divWins = new Float64Array(N), topSeed = new Float64Array(N);
   const seedCounts = Array.from({ length: N }, () => new Float64Array(7));
   const wins = new Float64Array(N);
+  const sbWins = new Float64Array(N);
   const masks = new Uint32Array(sims);
   const outcomes = new Uint8Array(sims * simIdx.length);
 
@@ -74,6 +101,8 @@ export function runSimulation(season, { week, picks = {}, sims = 10000, seed = 1
       });
     }
     masks[s] = mask >>> 0;
+    const champ = playBracket(seeds, elo, rng);
+    sbWins[champ]++;
     for (let t = 0; t < N; t++) wins[t] += st.w[t] + 0.5 * st.t[t];
   }
 
@@ -112,6 +141,7 @@ export function runSimulation(season, { week, picks = {}, sims = 10000, seed = 1
       playoff: playoffs[t.i] / sims,
       division: divWins[t.i] / sims,
       topSeed: topSeed[t.i] / sims,
+      superBowl: sbWins[t.i] / sims,
       seeds: Array.from(seedCounts[t.i], v => v / sims),
       expWins: wins[t.i] / sims,
       record: knownStandings.record(t.i),
